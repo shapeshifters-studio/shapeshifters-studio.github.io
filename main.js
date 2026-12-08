@@ -21,11 +21,15 @@ const MAX_TRIES = 6; // then that film is skipped: its text shows on black
 const FROZEN_AFTER = 8000; // a film that stops moving is skipped
 const SIGNUP_TIMEOUT = 15000;
 
+// The Cloudflare Worker (worker/count.js). While empty, no number is shown.
+const COUNT_URL = "https://member-counter.dev-shapeshifters.workers.dev";
+
 const films = Array.from(document.querySelectorAll(".films video"));
 const [film1, film2, film3, filmVoid, filmFlower] = films;
 const logo = document.querySelector(".logo");
 const nav = document.querySelector(".nav");
 const thanks = document.querySelector(".thanks");
+const thanksNumber = document.querySelector(".thanks-bottom");
 const title = document.getElementById("gate-title");
 const grain = document.querySelector("#grain feDisplacementMap");
 const gate = document.querySelector(".gate");
@@ -37,6 +41,7 @@ const announce = document.querySelector(".announce");
 const tapButton = document.querySelector(".tap");
 
 let current = null; // the film that should be playing
+let numberAsked = false;
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -227,10 +232,26 @@ async function playWithLine(film) {
 
 /* ---------- The void ---------- */
 
+// Asked before signing up, so the visitor's number is the count plus one.
+// If it fails the line stays empty: better no number than a wrong one.
+async function writeNumber() {
+  if (numberAsked || !COUNT_URL) return;
+  numberAsked = true;
+  try {
+    const { count } = await (await fetch(COUNT_URL)).json();
+    if (Number.isInteger(count)) {
+      thanksNumber.textContent = `You are shapeshifter nr.${count + 1}`;
+    }
+  } catch (error) {
+    numberAsked = false;
+  }
+}
+
 function showGate() {
   if (gate.classList.contains("show")) return;
   gate.classList.add("show");
   announce.textContent = "";
+  writeNumber();
   // On phones, focusing would throw the keyboard over the film.
   if (matchMedia("(pointer: fine)").matches) emailField.focus();
 }
