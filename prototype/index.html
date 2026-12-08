@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <title>Les Shapeshifters (prototype)</title>
+    <style>html, body { background: #000; }</style>
+    <link rel="preload" href="../assets/fonts/AspektaVF.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
+    <script type="importmap">
+      { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+    </script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body class="is-locked">
+    <!-- Everything moving (logo, particle films, the void, the flower) is drawn here. -->
+    <canvas class="gl" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="nav">
+      <a href="#" data-hover>Contact</a>
+      <span class="nav-title">Les Shapeshifters</span>
+      <div class="nav-right">
+        <button class="sound" type="button" aria-pressed="false" data-hover>
+          <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="sound-label">Sound off</span>
+        </button>
+        <a href="#" data-hover>About</a>
+      </div>
+    </header>
+
+    <!-- 1. Loader: counts up, then asks how to enter (that tap also unlocks audio and video). -->
+    <div class="loader">
+      <p class="loader-count"><span>000</span></p>
+      <p class="loader-label">Gathering the particles</p>
+      <div class="loader-enter">
+        <button type="button" data-sound="1" data-hover>Enter with sound</button>
+        <button type="button" data-sound="0" data-hover>Enter in silence</button>
+      </div>
+    </div>
+
+    <p class="hint" aria-hidden="true"><span>Scroll</span><i></i></p>
+
+    <!-- 2. One sentence runs across all three films, moving with the scroll. -->
+    <div class="track" aria-hidden="true"><div class="track-inner"></div></div>
+
+    <div class="hud" aria-hidden="true">
+      <span class="hud-index">(01)</span>
+      <span class="hud-label">The lab</span>
+      <span class="hud-bar"><i></i></span>
+    </div>
+
+    <!-- 3. The void: every letter typed takes you deeper into the hole. -->
+    <section class="gate" aria-labelledby="gate-title">
+      <svg class="grain-def" width="0" height="0" aria-hidden="true">
+        <filter id="grain" x="-2%" y="-10%" width="104%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="6" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
+      <h1 id="gate-title" class="gate-title">Enter the void</h1>
+
+      <!-- PROTOTYPE: this form sends nothing. The live site posts to Brevo (see ../main.js). -->
+      <form class="signup" novalidate>
+        <label class="hidden" for="email">Email address</label>
+        <input id="email" name="EMAIL" type="email" autocomplete="email" placeholder="Enter your email"
+               enterkeyhint="go" spellcheck="false" required />
+        <button class="coin" type="submit" aria-label="Enter the void" data-hover>
+          <img src="../assets/web/logo_chrome.webp" alt="" />
+        </button>
+      </form>
+      <p class="depth" aria-hidden="true">Depth <b>0000</b> m</p>
+      <p class="error" role="alert"></p>
+    </section>
+
+    <!-- The coin that leaves the form, falls into the hole and comes back for the machine. -->
+    <div class="coin coin-fly" aria-hidden="true"><img src="../assets/web/logo_chrome.webp" alt="" /></div>
+
+    <!-- 4. Over the flower: the slot machine, then the charm. -->
+    <section class="reward" aria-live="polite">
+      <p class="reward-top">Welcome to the void</p>
+
+      <div class="machine-wrap">
+        <div class="machine-coin coin" aria-hidden="true"><img src="../assets/web/logo_chrome.webp" alt="" /></div>
+        <div class="machine">
+          <div class="machine-slot"></div>
+          <div class="reels">
+            <div class="reel"><div class="strip"></div></div>
+            <div class="reel"><div class="strip"></div></div>
+            <div class="reel"><div class="strip"></div></div>
+            <div class="reel"><div class="strip"></div></div>
+          </div>
+          <p class="machine-label">Shapeshifter Nº</p>
+          <span class="lever" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="charm" data-hover>
+        <span class="charm-ring" aria-hidden="true"></span>
+        <div class="charm-body">
+          <img class="charm-logo" src="../assets/web/logo_chrome.webp" alt="" />
+          <p class="charm-kicker">You are shapeshifter</p>
+          <p class="charm-number">Nº<b>0031</b></p>
+          <p class="charm-foot">Les Shapeshifters · Member</p>
+        </div>
+      </div>
+
+      <!-- PLACEHOLDER COPY, as on the live site. -->
+      <p class="reward-bottom">Thank you message + date of release</p>
+    </section>
+
+    <div class="flash" aria-hidden="true"></div>
+    <div class="cursor" aria-hidden="true"><i></i><b></b></div>
+    <p class="hidden announce" role="status"></p>
+
+    <!-- Gives the page its scroll length. -->
+    <div class="scroll-space"></div>
+  </body>
+</html>
